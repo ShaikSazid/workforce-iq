@@ -13,6 +13,8 @@ import { apiRateLimiter } from "./middlewares/rate-limit.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 
+import routes from "./routes/index.js";
+
 const app: Application = express();
 
 app.disable("x-powered-by");
@@ -29,13 +31,6 @@ app.use(compression());
 
 app.use(express.json({ limit: "1mb" }));
 
-app.use(
-    express.urlencoded({
-        extended: true,
-        limit: "1mb"
-    })
-);
-
 app.use(cookieParser());
 
 app.get("/", (_req, res) => {
@@ -45,6 +40,7 @@ app.get("/", (_req, res) => {
     });
 });
 
+app.use("/api/v1", routes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
