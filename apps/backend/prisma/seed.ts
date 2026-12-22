@@ -10,6 +10,8 @@ import { env } from "../src/config/env.js";
 
 import { seedOrganizations } from "./seeds/organization.seed.js";
 import { seedDepartments } from "./seeds/department.seed.js";
+import { seedPermissions } from "./seeds/permission.seed.js";
+import { seedRoles } from "./seeds/role.seed.js";
 
 async function main(): Promise<void> {
     if (env.NODE_ENV !== "development") {
@@ -24,16 +26,27 @@ async function main(): Promise<void> {
 
     faker.seed(42);
 
-    // Seed organizations
+    // Organizations
     const organizations = await seedOrganizations();
 
-    // Seed departments
+    // Departments
     const departments = await seedDepartments(organizations);
+
+    // Permissions
+    const permissions = await seedPermissions();
+
+    // Roles and permission mappings
+    const roles = await seedRoles(
+        organizations,
+        permissions
+    );
 
     logger.info(
         {
             organizations: organizations.length,
-            departments: departments.length
+            departments: departments.length,
+            permissions: permissions.length,
+            roles: roles.length
         },
         "Database seeding completed successfully"
     );
