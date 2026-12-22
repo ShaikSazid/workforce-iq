@@ -47,3 +47,9 @@ uploads/
 # Certificates and private keys
 *.pem
 *.key
+
+# AI-generated Prisma skills
+.agents/skills/prisma-*/
+.claude/skills/prisma-*/
+.windsurf/skills/prisma-*/
+.cursor/skills/prisma-*/
