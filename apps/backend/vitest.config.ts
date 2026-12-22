@@ -11,7 +11,8 @@ export default defineConfig({
             NODE_ENV: "test",
             APP_NAME: "WorkforceIQ",
             CLIENT_URL: "http://localhost:5173",
-            LOG_LEVEL: "fatal"
+            LOG_LEVEL: "fatal",
+            DATABASE_URL: "postgresql://test_user:test_password@127.0.0.1:5433/workforce_iq_test?schema=public"
         }
     }
 });
