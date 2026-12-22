@@ -9,6 +9,7 @@ import { logger } from "../src/config/logger.js";
 import { env } from "../src/config/env.js";
 
 import { seedOrganizations } from "./seeds/organization.seed.js";
+import { seedDepartments } from "./seeds/department.seed.js";
 
 async function main(): Promise<void> {
     if (env.NODE_ENV !== "development") {
@@ -26,9 +27,13 @@ async function main(): Promise<void> {
     // Seed organizations
     const organizations = await seedOrganizations();
 
+    // Seed departments
+    const departments = await seedDepartments(organizations);
+
     logger.info(
         {
-            organizations: organizations.length
+            organizations: organizations.length,
+            departments: departments.length
         },
         "Database seeding completed successfully"
     );
