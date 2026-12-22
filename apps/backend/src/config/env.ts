@@ -6,7 +6,8 @@ const envSchema = z.object({
     APP_NAME: z.string().trim().min(1).default("WorkforceIQ"),
     PORT: z.coerce.number().int().min(1).max(65535).default(5000),
     CLIENT_URL: z.string().url(),
-    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info")
+    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+    SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10000)
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

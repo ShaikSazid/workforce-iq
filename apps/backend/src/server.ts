@@ -4,6 +4,8 @@ import app from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 
+import { setupGracefulShutdown } from "./utils/graceful-shutdown.js";
+
 const server = createServer(app);
 
 server.on("error", (error: NodeJS.ErrnoException) => {
@@ -33,3 +35,5 @@ server.listen(env.PORT, () => {
         "HTTP server started successfully"
     );
 });
+
+setupGracefulShutdown(server);
