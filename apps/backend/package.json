@@ -11,7 +11,10 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:db": "vitest run --config vitest.database.config.ts",
+    "test:db:migrate": "node scripts/migrate-test.mjs",
+    "test:all": "pnpm test && pnpm test:db"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
