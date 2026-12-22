@@ -48,6 +48,7 @@ model Organization {
   users       User[]
   departments Department[]
   employees   Employee[]
+  roles       Role[]
 
   @@map("organizations")
 }
@@ -67,6 +68,7 @@ model User {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   employee     Employee?
+  userRoles    UserRole[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, email])
@@ -129,4 +131,77 @@ model Employee {
   @@index([organizationId, managerId])
   @@index([organizationId, status])
   @@map("employees")
+}
+
+model Role {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+
+  name        String  @db.VarChar(100)
+  code        String  @db.VarChar(100)
+  description String?
+  isSystem    Boolean @default(false)
+  isActive    Boolean @default(true)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+  @@map("roles")
+}
+
+model Permission {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @db.VarChar(150)
+  code        String  @unique @db.VarChar(150)
+  resource    String  @db.VarChar(100)
+  action      String  @db.VarChar(100)
+  description String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  rolePermissions RolePermission[]
+
+  @@index([resource, action])
+  @@map("permissions")
+}
+
+model UserRole {
+  organizationId String @db.Uuid
+  userId         String @db.Uuid
+  roleId         String @db.Uuid
+
+  assignedAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  role Role @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([organizationId, userId, roleId])
+  @@index([organizationId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  organizationId String @db.Uuid
+  roleId         String @db.Uuid
+  permissionId   String @db.Uuid
+
+  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  role       Role       @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
 }
