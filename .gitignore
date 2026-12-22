@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Cache
+.cache/
+.turbo/
+.eslintcache
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Docker persistent data
+docker-data/
+
+# Uploaded files
+uploads/
+
+# Generated Prisma client
+**/generated/prisma/
+
+# Certificates and private keys
+*.pem
+*.key
