@@ -7,7 +7,16 @@ const envSchema = z.object({
     PORT: z.coerce.number().int().min(1).max(65535).default(5000),
     CLIENT_URL: z.string().url(),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
-    SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10000)
+    SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
+    DATABASE_URL: z
+        .string().url().refine((url) =>
+            url.startsWith("postgresql://") ||
+            url.startsWith("postgres://"),
+            { message: "DATABASE_URL must be a PostgreSQL connection URL" }
+        ),
+    DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+    DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
+    DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().positive().default(5000)
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

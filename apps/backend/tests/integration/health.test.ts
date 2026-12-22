@@ -1,7 +1,15 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 
 import app from "../../src/app.js";
+
+vi.mock("../../src/config/database.js", () => ({
+    prisma: {
+        $queryRaw: vi.fn().mockResolvedValue([
+            { installed: true }
+        ])
+    }
+}));
 
 describe("Health API", () => {
     it("should return a healthy application status", async () => {
