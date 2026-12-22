@@ -1,39 +1,59 @@
 import { createServer } from "node:http";
 
 import app from "./app.js";
+
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 
-import { setupGracefulShutdown } from "./utils/graceful-shutdown.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
+
+import { setupGracefulShutdown} from "./utils/graceful-shutdown.js";
 
 const server = createServer(app);
 
-server.on("error", (error: NodeJS.ErrnoException) => {
-    if (error.code === "EADDRINUSE") {
-        logger.fatal(
-            { port: env.PORT },
-            "Port is already in use"
+const startServer = async (): Promise<void> => {
+    try {
+        logger.info("Starting application");
+
+        await connectDatabase();
+
+        await new Promise<void>((resolve, reject) => {
+            server.once("error", reject);
+
+            server.listen(env.PORT, () => {
+                server.off("error", reject);
+                resolve();
+            });
+        });
+
+        logger.info(
+            {
+                appName: env.APP_NAME,
+                port: env.PORT,
+                environment: env.NODE_ENV,
+                url: `http://localhost:${env.PORT}`
+            },
+            "HTTP server started successfully"
         );
-    } else {
+        setupGracefulShutdown(server);
+
+    } catch (error) {
         logger.fatal(
             { err: error },
-            "HTTP server failed"
+            "Application startup failed"
         );
+
+        try {
+            await disconnectDatabase();
+        } catch (disconnectError) {
+            logger.error(
+                { err: disconnectError },
+                "Database cleanup failed"
+            );
+        }
+
+        process.exitCode = 1;
     }
+};
 
-    process.exitCode = 1;
-});
-
-server.listen(env.PORT, () => {
-    logger.info(
-        {
-            appName: env.APP_NAME,
-            port: env.PORT,
-            environment: env.NODE_ENV,
-            url: `http://localhost:${env.PORT}`
-        },
-        "HTTP server started successfully"
-    );
-});
-
-setupGracefulShutdown(server);
+await startServer();
