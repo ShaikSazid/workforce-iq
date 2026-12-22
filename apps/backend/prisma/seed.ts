@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { seedHierarchy } from "./seeds/hierarchy.seed.js";
 
 import {
     connectDatabase,
@@ -48,6 +49,10 @@ async function main(): Promise<void> {
         departments,
         roles
     );
+    // Reporting hierarchy
+    const hierarchyAssignments = await seedHierarchy(
+        departments
+    );
 
     logger.info(
         {
@@ -57,7 +62,8 @@ async function main(): Promise<void> {
             roles: roles.length,
             employees: employeeResult.employees,
             users: employeeResult.users,
-            userRoles: employeeResult.userRoles
+            userRoles: employeeResult.userRoles,
+            hierarchyAssignments
         },
         "Database seeding completed successfully"
     );
