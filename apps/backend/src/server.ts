@@ -1,21 +1,35 @@
 import { createServer } from "node:http";
+
 import app from "./app.js";
 import { env } from "./config/env.js";
+import { logger } from "./config/logger.js";
 
 const server = createServer(app);
 
 server.on("error", (error: NodeJS.ErrnoException) => {
     if (error.code === "EADDRINUSE") {
-        console.error(`Port ${env.PORT} is already in use`);
+        logger.fatal(
+            { port: env.PORT },
+            "Port is already in use"
+        );
     } else {
-        console.error("Server error:", error);
+        logger.fatal(
+            { err: error },
+            "HTTP server failed"
+        );
     }
 
-    process.exit(1);
+    process.exitCode = 1;
 });
 
 server.listen(env.PORT, () => {
-    console.log(`${env.APP_NAME} API started`);
-    console.log(`Environment: ${env.NODE_ENV}`);
-    console.log(`Server: http://localhost:${env.PORT}`);
+    logger.info(
+        {
+            appName: env.APP_NAME,
+            port: env.PORT,
+            environment: env.NODE_ENV,
+            url: `http://localhost:${env.PORT}`
+        },
+        "HTTP server started successfully"
+    );
 });

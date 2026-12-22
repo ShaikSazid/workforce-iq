@@ -2,7 +2,7 @@ import type { ErrorRequestHandler } from "express";
 import { AppError } from "../errors/app.error.js";
 import { env } from "../config/env.js";
 
-export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+export const errorMiddleware: ErrorRequestHandler = (error: unknown, req, res, next) => {
     if (res.headersSent) {
         next(error);
         return;
@@ -35,13 +35,20 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, 
     }
 
     if (statusCode >= 500) {
-        console.error(error);
+        req.log.error(
+            {
+                err: error,
+                statusCode
+            },
+            "Unhandled application error"
+        );
     }
 
     res.status(statusCode).json({
         success: false,
         status,
         message,
+        requestId: req.id,
         ...(isDevelopment && error instanceof Error && {
             stack: error.stack
         })
